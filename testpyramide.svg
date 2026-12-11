@@ -1,45 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
-  <!-- E2E Tip -->
-  <polygon points="400,40 480,160 320,160" fill="#f4d6a0" stroke="#8a6b2e" stroke-width="2"/>
-  <text x="400" y="100" text-anchor="middle" font-size="18" font-weight="bold" fill="#3d2c0a">E2E-Tests</text>
-  <text x="400" y="125" text-anchor="middle" font-size="14" fill="#3d2c0a">Cypress · 6 Tests</text>
-  <text x="400" y="145" text-anchor="middle" font-size="12" fill="#5a4520">3 Suiten: login, search, checkout</text>
-
-  <!-- Integration Layer -->
-  <polygon points="320,160 480,160 580,320 220,320" fill="#bfdfb0" stroke="#3a6a2d" stroke-width="2"/>
-  <text x="400" y="220" text-anchor="middle" font-size="20" font-weight="bold" fill="#1d3a14">Integrationstests</text>
-  <text x="400" y="248" text-anchor="middle" font-size="14" fill="#1d3a14">Jest + Supertest + Postgres · 61 Tests</text>
-  <text x="400" y="270" text-anchor="middle" font-size="12" fill="#2f5523">3 Suiten: auth, orders, products</text>
-  <text x="400" y="290" text-anchor="middle" font-size="12" fill="#2f5523">Externe Dienste: mockFetch / nock-Stub</text>
-
-  <!-- Unit Base -->
-  <polygon points="220,320 580,320 720,480 80,480" fill="#a8c8e8" stroke="#2c5278" stroke-width="2"/>
-  <text x="400" y="380" text-anchor="middle" font-size="22" font-weight="bold" fill="#102a44">Unit-Tests</text>
-  <text x="400" y="410" text-anchor="middle" font-size="14" fill="#102a44">Jest · 184 Tests</text>
-  <text x="400" y="432" text-anchor="middle" font-size="12" fill="#1f3d5a">13 Suiten: auth · orders · products · payment · email</text>
-  <text x="400" y="452" text-anchor="middle" font-size="12" fill="#1f3d5a">Coverage-Schwellenwert: 80 % Statements</text>
-
-  <!-- Right side annotations -->
-  <line x1="600" y1="100" x2="640" y2="100" stroke="#666" stroke-width="1"/>
-  <text x="650" y="95" font-size="12" fill="#444">wenige</text>
-  <text x="650" y="110" font-size="12" fill="#444">langsam</text>
-
-  <line x1="600" y1="240" x2="640" y2="240" stroke="#666" stroke-width="1"/>
-  <text x="650" y="237" font-size="12" fill="#444">mittel</text>
-
-  <line x1="600" y1="400" x2="640" y2="400" stroke="#666" stroke-width="1"/>
-  <text x="650" y="395" font-size="12" fill="#444">viele</text>
-  <text x="650" y="410" font-size="12" fill="#444">schnell</text>
-
-  <!-- Left side annotations: speed scale -->
-  <text x="60" y="100" font-size="11" fill="#888" text-anchor="end">~60 s/Lauf</text>
-  <text x="60" y="240" font-size="11" fill="#888" text-anchor="end">~3 s/Lauf</text>
-  <text x="60" y="400" font-size="11" fill="#888" text-anchor="end">&lt;1 s/Lauf</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 500" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>ShopCo test pyramid: 184 unit tests, 61 integration tests, 5 end-to-end tests</title>
+  <rect width="920" height="500" fill="#ffffff"/>
 
   <!-- Title -->
-  <text x="400" y="20" text-anchor="middle" font-size="14" fill="#222" font-weight="bold">Testpyramide ShopCo · Referenz-Build</text>
+  <text x="40" y="42" font-size="22" font-weight="700" fill="#1a1a1a">ShopCo test pyramid</text>
+  <text x="40" y="66" font-size="14" fill="#555">250 automated tests, run on every Jenkins build</text>
+
+  <g transform="translate(70,0)">
+  <!-- E2E (top) -->
+  <polygon points="300,100 360,190 240,190" fill="#f2c57c"/>
+  <text x="300" y="158" text-anchor="middle" font-size="22" font-weight="700" fill="#3d2a05">5</text>
+
+  <!-- Integration (middle) -->
+  <polygon points="236,196 364,196 444,316 156,316" fill="#8cc98a"/>
+  <text x="300" y="266" text-anchor="middle" font-size="26" font-weight="700" fill="#173a16">61</text>
+
+  <!-- Unit (base) -->
+  <polygon points="152,322 448,322 528,442 72,442" fill="#7fb0dd"/>
+  <text x="300" y="392" text-anchor="middle" font-size="30" font-weight="700" fill="#0f2c48">184</text>
+
+  <!-- Labels: E2E -->
+  <line x1="372" y1="152" x2="560" y2="152" stroke="#b8b8b8" stroke-width="1"/>
+  <text x="572" y="138" font-size="16" font-weight="700" fill="#1a1a1a">End-to-end tests</text>
+  <text x="572" y="158" font-size="13" fill="#444">Cypress · 3 suites</text>
+  <text x="572" y="176" font-size="13" fill="#666">Login, product search, checkout</text>
+
+  <!-- Labels: Integration -->
+  <line x1="420" y1="262" x2="560" y2="262" stroke="#b8b8b8" stroke-width="1"/>
+  <text x="572" y="248" font-size="16" font-weight="700" fill="#1a1a1a">Integration tests</text>
+  <text x="572" y="268" font-size="13" fill="#444">Jest + Supertest · 3 suites</text>
+  <text x="572" y="286" font-size="13" fill="#666">API endpoints against real PostgreSQL</text>
+
+  <!-- Labels: Unit -->
+  <line x1="500" y1="388" x2="560" y2="388" stroke="#b8b8b8" stroke-width="1"/>
+  <text x="572" y="374" font-size="16" font-weight="700" fill="#1a1a1a">Unit tests</text>
+  <text x="572" y="394" font-size="13" fill="#444">Jest · 13 suites</text>
+  <text x="572" y="412" font-size="13" fill="#666">Services, external calls mocked</text>
+
+  </g>
+
+  <!-- Axis arrow -->
+  <line x1="40" y1="122" x2="40" y2="420" stroke="#888" stroke-width="1.5"/>
+  <polygon points="40,110 34,124 46,124" fill="#888"/>
+  <polygon points="40,432 34,418 46,418" fill="#888"/>
+  <text x="52" y="122" font-size="12" fill="#666">slower,</text>
+  <text x="52" y="137" font-size="12" fill="#666">closer to real use</text>
+  <text x="52" y="414" font-size="12" fill="#666">faster,</text>
+  <text x="52" y="429" font-size="12" fill="#666">more isolated</text>
 
   <!-- Footer -->
-  <text x="400" y="510" text-anchor="middle" font-size="11" fill="#777">Verhältnis 184 : 61 : 6 (≈ 30 : 10 : 1) — entspricht dem Pyramidenmodell nach Fowler (2012)</text>
+  <text x="40" y="478" font-size="13" fill="#444">Coverage gate: the build fails below 80% statement coverage. Payment and email services are mocked.</text>
 </svg>
