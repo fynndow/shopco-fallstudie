@@ -1,91 +1,91 @@
-# ShopCo – CI/CD-Fallstudie
+# ShopCo – CI/CD Case Study
 
-Jenkins-Pipeline mit Build, Tests und Deploy-Stufen für ein E-Commerce-Backend. Die Anwendung, die Testumgebung und Jenkins laufen komplett in Docker.
+A Jenkins pipeline with build, test and deploy stages for an e-commerce backend. The application, the test environment and Jenkins all run in Docker.
 
-## Überblick
+## Overview
 
-ShopCo ist ein REST-Backend für einen kleinen Onlineshop (Produkte, Warenkorb, Bestellungen, Login). Der Schwerpunkt der Fallstudie liegt nicht auf der Anwendung selbst, sondern auf der Qualitätssicherung und Auslieferung:
+ShopCo is a REST backend for a small online shop (products, cart, orders, login). The case study focuses less on the application itself and more on quality assurance and delivery:
 
-- **Jenkins-Pipeline** mit fünf Stufen: Build, Unit- und Integrationstests, E2E-Tests, Staging-Deploy und manuelle Freigabe für Produktion
-- **Docker**: Multi-Stage-Image für die Anwendung, Docker Compose für Datenbank und Testumgebung, eigener Jenkins-Container mit Docker-CLI
-- **Testpyramide**: Unit- und Integrationstests mit Jest, E2E-Tests mit Cypress, Mindest-Coverage von 80 %
+- **Jenkins pipeline** with five stages: build, unit and integration tests, end-to-end tests, staging deploy and manual approval for production
+- **Docker**: multi-stage image for the application, Docker Compose for the database and test environment, a dedicated Jenkins container with the Docker CLI
+- **Test pyramid**: unit and integration tests with Jest, end-to-end tests with Cypress, minimum coverage of 80%
 
-## Architektur
+## Architecture
 
 ```mermaid
 graph LR
   Browser -->|HTTP| App["shopco-app<br/>Node.js 20 + Express"]
   App -->|Prisma| DB[("PostgreSQL 16")]
-  App -->|REST, gemockt| Ext["Payment- und E-Mail-Service"]
-  Jenkins["Jenkins-Container<br/>+ Docker-CLI"] -->|docker.sock| Docker["Docker-Host"]
+  App -->|REST, mocked| Ext["Payment and email service"]
+  Jenkins["Jenkins container<br/>+ Docker CLI"] -->|docker.sock| Docker["Docker host"]
   Docker --> App
   Docker --> DB
 ```
 
-Das ausführliche Diagramm liegt in [`architektur.mmd`](architektur.mmd).
+The detailed diagram is in [`architektur.mmd`](architektur.mmd).
 
 ## Pipeline
 
-Die Pipeline ist im [`Jenkinsfile`](Jenkinsfile) definiert und prüft das Repository alle 5 Minuten auf Änderungen.
+The pipeline is defined in the [`Jenkinsfile`](Jenkinsfile) and polls the repository for changes every 5 minutes.
 
-| Stufe | Was passiert |
+| Stage | What happens |
 | --- | --- |
-| 1. Build | `npm ci` und `prisma generate` |
-| 2. Unit- und Integrationstests | Startet eine Test-Datenbank per Docker Compose, spielt die Migrationen ein und führt Jest mit Coverage aus. JUnit-Report und Coverage-Report werden in Jenkins veröffentlicht. |
-| 3. E2E-Tests | Baut das App-Image, startet App, Datenbank und Cypress als Container und führt die Browser-Tests aus. Screenshots und Videos werden archiviert. |
-| 4. Deploy Staging | Nur auf `main`: baut das Image über [`scripts/deploy.sh`](scripts/deploy.sh) |
-| 5. Manuelle Freigabe | Nur auf `main`: wartet auf Bestätigung, bevor in Produktion ausgeliefert wird |
+| 1. Build | `npm ci` and `prisma generate` |
+| 2. Unit and integration tests | Starts a test database with Docker Compose, applies the migrations and runs Jest with coverage. The JUnit and coverage reports are published in Jenkins. |
+| 3. End-to-end tests | Builds the app image, starts the app, database and Cypress as containers and runs the browser tests. Screenshots and videos are archived. |
+| 4. Deploy to staging | Only on `main`: builds the image via [`scripts/deploy.sh`](scripts/deploy.sh) |
+| 5. Manual approval | Only on `main`: waits for confirmation before releasing to production |
 
-**Hinweis:** Die Deploy-Stufen sind simuliert. Es gibt keinen echten Staging- oder Produktionsserver. `deploy.sh` baut das Image, Push in eine Registry und `kubectl apply` sind als Platzhalter vorbereitet.
+**Note:** The deploy stages are simulated. There is no real staging or production server. `deploy.sh` builds the image; pushing to a registry and `kubectl apply` are prepared as placeholders.
 
-Nach jedem Lauf werden alle Test-Container und Volumes wieder entfernt.
+All test containers and volumes are removed after each run.
 
 ## Tests
 
-![Testpyramide](testpyramide.svg)
+![Test pyramid](testpyramide.svg)
 
-| Ebene | Werkzeug | Umfang |
+| Level | Tool | Scope |
 | --- | --- | --- |
-| Unit-Tests | Jest | Services für Auth, Warenkorb, Bestellungen, Rabatte, Steuern, Versand, Lager, Zahlung, E-Mail und Produktsuche |
-| Integrationstests | Jest + Supertest gegen echte PostgreSQL | API-Endpunkte für Auth, Produkte und Bestellungen |
-| E2E-Tests | Cypress | Login, Produktsuche und kompletter Checkout im Browser |
+| Unit tests | Jest | Services for auth, cart, orders, discounts, taxes, shipping, inventory, payment, email and product search |
+| Integration tests | Jest + Supertest against a real PostgreSQL database | API endpoints for auth, products and orders |
+| End-to-end tests | Cypress | Login, product search and the full checkout in the browser |
 
-Externe Dienste (Payment, E-Mail) werden in Unit-Tests mit einem Fetch-Mock und in Cypress mit `cy.intercept` ersetzt. Die Coverage-Schwelle liegt bei 80 % der Statements, darunter schlägt der Build fehl.
+External services (payment, email) are replaced with a fetch mock in unit tests and with `cy.intercept` in Cypress. The coverage threshold is 80% of statements; below that, the build fails.
 
-## Lokal starten
+## Run locally
 
-Voraussetzungen: Docker und Node.js 20.
+Requirements: Docker and Node.js 20.
 
 ```bash
-# Datenbank starten
+# Start the database
 docker compose up -d db
 
-# Abhängigkeiten installieren, Datenbank vorbereiten
-cp .env.example .env   # DATABASE_URL auf localhost:5433 anpassen
+# Install dependencies and prepare the database
+cp .env.example .env   # set DATABASE_URL to localhost:5433
 npm ci
 npm run prisma:migrate
 npm run prisma:seed
 
-# Anwendung starten (http://localhost:3000)
+# Start the application (http://localhost:3000)
 npm run dev
 ```
 
-### Tests ausführen
+### Run the tests
 
 ```bash
-# Test-Datenbank starten
+# Start the test database
 docker compose -f docker-compose.test.yml up -d db-test
 
 npm run test:unit
 npm run test:integration
 npm run test:coverage
 
-# E2E-Tests komplett in Containern
+# End-to-end tests, fully in containers
 docker compose -f docker-compose.test.yml --profile e2e up -d --wait --build
 docker compose -f docker-compose.test.yml --profile e2e run --rm cypress cypress run
 ```
 
-### Jenkins starten
+### Start Jenkins
 
 ```bash
 docker build -f Dockerfile.jenkins -t my-jenkins .
@@ -95,11 +95,11 @@ docker run -d --name jenkins -p 8080:8080 \
   my-jenkins
 ```
 
-Danach in Jenkins unter http://localhost:8080 einen Pipeline-Job anlegen, der das `Jenkinsfile` aus diesem Repository verwendet.
+Then open Jenkins at http://localhost:8080 and create a pipeline job that uses the `Jenkinsfile` from this repository.
 
 ## API
 
-| Methode | Pfad | Auth |
+| Method | Path | Auth |
 | --- | --- | --- |
 | `GET` | `/api/health` | – |
 | `POST` | `/api/auth/register`, `/login`, `/forgot-password`, `/reset-password` | – |
@@ -109,6 +109,6 @@ Danach in Jenkins unter http://localhost:8080 einen Pipeline-Job anlegen, der da
 | `POST` | `/api/orders/checkout` | JWT |
 | `GET` | `/api/orders`, `/api/orders/:id` | JWT |
 
-## Tech-Stack
+## Tech stack
 
 Node.js 20, Express, PostgreSQL 16, Prisma, JWT, Jest, Supertest, Cypress, Docker, Docker Compose, Jenkins
